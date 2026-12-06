@@ -6,7 +6,7 @@
    ══════════════════════════════════════════════════════════════ */
 const { test } = require('node:test');
 const assert   = require('node:assert/strict');
-const { evalMotor, computeServoLoad, computeServo, MOTORS } = require('../calc/servo_motor.calc.js');
+const { evalMotor, computeServoLoad, computeServo, MOTORS, RMS_LIMIT_DEFAULT } = require('../calc/servo_motor.calc.js');
 
 const near = (a, b, rel = 1e-9) => {
   if (a === b) return;
@@ -55,7 +55,7 @@ const GOLDEN = [
 ];
 for (const g of GOLDEN) {
   test(`골든: ${g.label}`, () => {
-    const r = computeServo(g.input);
+    const r = computeServo({ ...g.input, rmsLimit: 0.9 });   // 기존 골든 = 계산 한계 90% 기준
     assert.equal(r.noFit, g.expect.noFit);
     assert.equal(r.allPassing.length, g.expect.nPass, '통과 수');
     near(r.p.n_motor, g.expect.n_motor);
@@ -96,13 +96,16 @@ test('불변식: 무작위 입력 100개', () => {
   let fit = 0;
   for (let i = 0; i < 100; i++) {
     const input = randomInput();
+    input.rmsLimit = pick([0.6, 0.8, 0.9]);
     const r = computeServo(input);
     const ctx = `#${i} ${JSON.stringify(input)}`;
 
     // (1) 판정 ↔ 임계값 방향 (모든 모터)
     for (const x of r.allResults) {
       assert.equal(x.ok_rpm,  x.n_motor <= x.m.nmax, `ok_rpm — ${ctx}`);
-      assert.equal(x.ok_Trms, x.T_rms <= x.m.Tr * 0.9, `ok_Trms — ${ctx}`);
+      assert.equal(x.lim, input.rmsLimit, `lim — ${ctx}`);
+      assert.equal(x.ok_Trms, x.T_rms <= x.m.Tr * input.rmsLimit, `ok_Trms — ${ctx}`);
+      near(x.loadRatio, x.T_rms / x.m.Tr);
       assert.equal(x.ok_Tpk,  x.T_peak <= x.m.Tmax, `ok_Tpk — ${ctx}`);
       assert.equal(x.ok_ir,   x.ir <= 10, `ok_ir — ${ctx}`);
       assert.equal(x.pass,    x.ok_rpm && x.ok_Trms && x.ok_Tpk && x.ok_ir, `pass — ${ctx}`);
@@ -134,4 +137,51 @@ test('불변식: 무작위 입력 100개', () => {
     }
   }
   assert.ok(fit >= 20, `적합 케이스 너무 적음: ${fit}`);
+});
+
+
+/* ══════════════════════════════════════════════════════════════
+   D) 선정 기준(실효 부하율 상한) — 2026-12
+      기본 60% = 반도체·대기업 라인 승인 실무 기준, 선택 80% / 90%(계산 한계)
+   ══════════════════════════════════════════════════════════════ */
+const HEAVY = { lt:'ballscrew', dt:'direct', opSpeed:200, opTacc:0.1, opTdec:0.1, opTcycle:1.0,
+  bsLead:10, bsDiam:20, bsLen:500, bsEta:0.9, bsMass:50, bsMu:0.01, bsOri:'h', bsCb:false, bsExtload:300 };
+
+test('기본 선정 기준은 60%', () => {
+  assert.equal(RMS_LIMIT_DEFAULT, 0.6);
+  const r = computeServo(HEAVY);
+  assert.equal(r.rmsLimit, 0.6);
+  for (const x of r.allResults) assert.equal(x.lim, 0.6);
+});
+
+test('외력 300N 볼스크류: 90% 한계면 HG-KR23(≈85.7%), 60% 기준이면 HG-KR43(≈43.1%)', () => {
+  const at90 = computeServo({ ...HEAVY, rmsLimit: 0.9 });
+  const at60 = computeServo({ ...HEAVY, rmsLimit: 0.6 });
+  assert.equal(at90.recommended.m.model, 'HG-KR23');
+  assert.ok(Math.abs(at90.recommended.loadRatio * 100 - 85.7) < 0.1);
+  assert.equal(at60.recommended.m.model, 'HG-KR43');
+  assert.ok(Math.abs(at60.recommended.loadRatio * 100 - 43.1) < 0.1);
+  assert.ok(at60.recommended.loadRatio <= 0.6);
+  // 60% 결과에도 '계산상 최소(90%)' 참고값이 함께 나온다
+  assert.equal(at60.minimum.m.model, 'HG-KR23');
+});
+
+test('기준을 낮출수록 합격 모델은 부분집합(더 엄격)', () => {
+  let s = 20261206; const rnd = () => (s = (1664525 * s + 1013904223) >>> 0) / 4294967296;
+  for (let i = 0; i < 80; i++) {
+    const inp = { ...HEAVY, bsMass: Math.round(10 + rnd() * 200), opSpeed: Math.round(100 + rnd() * 500),
+                  opTcycle: +(0.5 + rnd() * 3).toFixed(2), bsExtload: Math.round(rnd() * 400) };
+    const pass = (lim) => new Set(computeServo({ ...inp, rmsLimit: lim }).allPassing.map(x => x.m.model));
+    const p6 = pass(0.6), p8 = pass(0.8), p9 = pass(0.9);
+    for (const m of p6) assert.ok(p8.has(m), 'p6⊂p8');
+    for (const m of p8) assert.ok(p9.has(m), 'p8⊂p9');
+  }
+});
+
+test('evalMotor: rmsLimit 미지정/범위 밖이면 0.9(계산 한계)', () => {
+  const m = MOTORS[2];
+  assert.equal(evalMotor(m, BASE_P).lim, 0.9);
+  assert.equal(evalMotor(m, BASE_P, 0).lim, 0.9);
+  assert.equal(evalMotor(m, BASE_P, 1.5).lim, 0.9);
+  assert.equal(evalMotor(m, BASE_P, 0.6).lim, 0.6);
 });

@@ -194,6 +194,17 @@ canvas#torque-canvas{display:block;width:100%;height:160px}
 
 /* 제조사 필터 */
 .maker-filter{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.rl-box{background:#F7F9F8;border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+.rl-title{font-size:12px;font-weight:700;color:var(--text);margin-bottom:8px}.rl-title span{font-weight:500;color:var(--text3);margin-left:6px}
+.rl-btns{display:flex;gap:6px;flex-wrap:wrap}
+.rl-btn{flex:1;min-width:110px;border:1.5px solid var(--border);border-radius:8px;padding:7px 8px;background:#fff;cursor:pointer;font-family:var(--font);text-align:center;transition:all .15s}
+.rl-btn b{display:block;font-size:14px;color:var(--text)}.rl-btn span{display:block;font-size:11px;color:var(--text3);margin-top:1px}
+.rl-btn.active{border-color:var(--accent);background:var(--accent-light)}.rl-btn.active b{color:var(--accent)}
+.rl-cmp{border:1.5px solid #B4DCC7;background:#fff;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:13px;line-height:1.9}
+.rl-tag{display:inline-block;font-size:11px;font-weight:700;border-radius:5px;padding:1px 7px;margin-right:8px}
+.rl-tag.min{background:#FEF3C7;color:#92400E}.rl-tag.rec{background:var(--ok-bg,#EBF5EE);color:var(--ok,#1A5C2A)}
+.rl-note{font-size:11.5px;color:var(--text3);line-height:1.6;margin-top:4px}
+@media print{.rl-btns{display:none}}
 .mf-btn{border:1.5px solid var(--border);border-radius:7px;padding:6px 16px;background:#fff;font-size:13px;font-weight:500;color:var(--text2);cursor:pointer;font-family:var(--font);transition:all .15s}
 .mf-btn:hover{border-color:var(--accent-mid);color:var(--accent)}
 .mf-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
@@ -358,7 +369,7 @@ footer{text-align:center;font-size:11px;color:var(--text3);padding:1.5rem}
         <summary>💡 서보모터 선정이 처음이세요? — 30초 가이드 펼치기</summary>
         <div class="tip-body">
           <p><strong>서보모터 선정의 핵심 기준 3가지:</strong></p>
-          <p>① <strong>실효 토크 (RMS) ≤ 정격 토크 × 90%</strong> — 연속 운전 시 모터가 과열되지 않아야 합니다</p>
+          <p>① <strong>실효 토크 (RMS) ≤ 정격 토크 × 선정 기준</strong> — 기본 60%(반도체·대기업 라인 승인 기준), 일반 여유 80%, 계산 한계 90%. 계산상 딱 맞는 모터는 현장 마찰·정렬 오차로 토크가 부족해지기 쉽습니다</p>
           <p>② <strong>피크 토크 ≤ 최대 토크</strong> — 가속 순간 최대 토크가 모터 한계를 넘으면 안 됩니다</p>
           <p>③ <strong>관성비 JL/JM ≤ 10</strong> — 부하 관성이 모터 관성의 10배 이하여야 응답성이 좋습니다</p>
           <p><strong>모르는 값이 있다면?</strong></p>
@@ -1097,7 +1108,7 @@ function calcLoad() {
   return { n_motor, J_load, T_drive, alpha_motor, ratio, eta_drive, J_drive, tacc, tdec, tcycle };
 }
 
-function evalMotor(m, p) {
+function evalMotor(m, p, rmsLimit) {
   const { J_load, J_drive, ratio, T_drive, alpha_motor, n_motor, tacc, tdec, tcycle } = p;
   const Jm = m.J * 1e-4;
   const JL = J_load / (ratio * ratio);
@@ -1114,7 +1125,10 @@ function evalMotor(m, p) {
   );
 
   const ok_rpm  = n_motor <= m.nmax;
-  const ok_Trms = T_rms <= m.Tr * 0.9;
+  // 실효 부하율 상한: 기본 60%(반도체·대기업 라인 승인 실무 기준), 선택 80% / 90%(계산 한계)
+  const lim = (rmsLimit > 0 && rmsLimit <= 1) ? rmsLimit : 0.9;
+  const loadRatio = T_rms / m.Tr;
+  const ok_Trms = T_rms <= m.Tr * lim;
   const ok_Tpk  = T_peak <= m.Tmax;
   const ok_ir   = ir <= 10;
   const pass = ok_rpm && ok_Trms && ok_Tpk && ok_ir;
@@ -1125,7 +1139,7 @@ function evalMotor(m, p) {
   if (!ok_Tpk)  fails.push(`순시토크 초과`);
   if (!ok_ir)   fails.push(`관성비 과대`);
 
-  return { m, pass, Jm, JL, Jt, ir, T_acc, T_peak, T_rms, T_dec, n_motor, ok_rpm, ok_Trms, ok_Tpk, ok_ir, reason: fails.join(' · ') };
+  return { m, pass, Jm, JL, Jt, ir, T_acc, T_peak, T_rms, T_dec, n_motor, ok_rpm, ok_Trms, ok_Tpk, ok_ir, loadRatio, lim, reason: fails.join(' · ') };
 }
 
 
@@ -1143,30 +1157,46 @@ function sLabel(cls, text) {
 
 /* 결과 전역 상태 */
 let _calcP = null;
+/* 선정 기준(실효 부하율 상한). 기본 60% = 반도체·대기업 라인 승인 실무 기준 */
+let _rmsLimit = 0.6;
+let _minAt90 = null;
+const RMS_OPTS = [[0.6,'60%','반도체·대기업 라인 기준'],[0.8,'80%','일반 여유'],[0.9,'90%','계산 한계']];
+function rlSelectorHTML() {
+  return `<div class="rl-box">
+    <div class="rl-title">선정 기준 <span>실효 부하율(실효토크 ÷ 정격토크) 상한</span></div>
+    <div class="rl-btns">${RMS_OPTS.map(([v,pct,lbl]) =>
+      `<button class="rl-btn${_rmsLimit===v?' active':''}" onclick="setRmsLimit(${v})"><b>${pct} 이하</b><span>${lbl}</span></button>`).join('')}</div>
+  </div>`;
+}
+function setRmsLimit(v) { _rmsLimit = v; showResult(true); }
 let _allResults = [];
 let _passingList = [];
 let _curIdx = 0;
 let _makerFilter = '전체';
 
-function showResult() {
+function showResult(keepStep) {
   _calcP = calcLoad();
-  _allResults = MOTORS.map(m => evalMotor(m, _calcP));
+  _allResults = MOTORS.map(m => evalMotor(m, _calcP, _rmsLimit));
+  _minAt90 = MOTORS.map(m => evalMotor(m, _calcP, 0.9)).filter(r => r.pass).sort((a,b) => a.m.power - b.m.power)[0] || null;
   _makerFilter = S.maker || '전체';
   _curIdx = 0;
 
-  goStep(5);
+  goStep(5, !keepStep);
   document.getElementById('servo-supplier-section').style.display='none';
   const body = document.getElementById('result-body');
   const allPassing = _allResults.filter(r => r.pass).sort((a,b) => a.m.power - b.m.power);
 
   if (!allPassing.length) {
-    body.innerHTML = `
+    const relax = (_minAt90 && _rmsLimit < 0.9)
+      ? `<br><br>참고: 계산 한계(실효 90%) 기준이면 <b>${_minAt90.m.model}</b>(실효 부하율 ${f1(_minAt90.loadRatio*100)}%)이 통과합니다. 다만 여유가 적어 현장 마찰·정렬 오차에 따라 토크가 부족할 수 있습니다.`
+      : '';
+    body.innerHTML = rlSelectorHTML() + `
       <div class="result-fail">
         <div class="result-fail-title">조건을 만족하는 서보모터를 찾지 못했습니다</div>
         <div class="result-fail-desc">
           필요 RPM: <b>${f0(_calcP.n_motor)} rpm</b><br>
           감속기 추가(기어 드라이브 전환) 또는 스크류 리드 변경을 검토하세요.<br>
-          관성비가 문제인 경우 감속비를 높이면 개선됩니다.
+          관성비가 문제인 경우 감속비를 높이면 개선됩니다.${relax}
         </div>
       </div>
       <button class="btn-full" onclick="goStep(1)" style="margin-top:0">← 조건 다시 입력하기</button>`;
@@ -1194,7 +1224,16 @@ function showResult() {
     </tr>`;
   }).join('');
 
-  body.innerHTML = `
+  const rec = allPassing[0];
+  const recLine = `<b>${rec.m.model}</b> · 실효 부하율 <b>${f1(rec.loadRatio*100)}%</b>`;
+  const cmpBanner = (_minAt90 && _minAt90.m.model !== rec.m.model)
+    ? `<div class="rl-cmp">
+         <div><span class="rl-tag min">계산상 최소 (90% 한계)</span><b>${_minAt90.m.model}</b> · 실효 부하율 ${f1(_minAt90.loadRatio*100)}%</div>
+         <div><span class="rl-tag rec">기준 ${Math.round(_rmsLimit*100)}% 권장</span>${recLine}</div>
+         <div class="rl-note">계산상 최소는 마찰·정렬 오차·케이블베어 저항 같은 현장 변수에 여유가 적어, 토크 부족이나 과부하 알람이 날 수 있습니다.</div>
+       </div>`
+    : `<div class="rl-cmp"><div><span class="rl-tag rec">기준 ${Math.round(_rmsLimit*100)}% 충족</span>${recLine}</div></div>`;
+  body.innerHTML = rlSelectorHTML() + cmpBanner + `
     <!-- 제조사 필터 -->
     <div class="maker-filter" id="maker-filter">
       ${['전체','미쯔비시','파나소닉','LS산전'].map(m =>
@@ -1211,6 +1250,11 @@ function showResult() {
         <div class="model-nav-count" id="nav-count">—</div>
       </div>
       <button class="model-nav-btn" id="nav-next" onclick="navigateModel(+1)" title="다음 모델 (더 큰 용량)">▶</button>
+    </div>
+
+    <!-- 빠른 견적 버튼: 추천 모델을 보자마자 문의(결과 카드·차트 아래까지 스크롤하지 않아도 되게) -->
+    <div class="po-inq-row">
+      <button class="po-inq-primary" onclick="poInquiryAuto(&#39;서보모터 선정&#39;,false)">📩 이 모델로 무료 견적받기</button>
     </div>
 
     <!-- 동적 결과 카드 -->
@@ -1358,7 +1402,7 @@ function renderResultCard(idx) {
     if (!r.ok_Trms) warns.push({
       icon:'🌡',
       title:'연속 부하율 초과 (과열 위험)',
-      desc:`실효 토크 RMS <b>${f2(r.T_rms)} N·m</b> 이 정격 토크의 90% 한계 <b>${f2(m.Tr*0.9)} N·m</b> 를 초과합니다 (${f1(rmsRatio)}%).<br>
+      desc:`실효 토크 RMS <b>${f2(r.T_rms)} N·m</b> 이 선정 기준(정격의 ${Math.round(r.lim*100)}%) <b>${f2(m.Tr*r.lim)} N·m</b> 를 초과합니다 (${f1(rmsRatio)}%).<br>
             → 사이클 타임을 늘리거나, 더 큰 용량 모터를 선택하면 열적 여유가 생깁니다.`
     });
     if (!r.ok_ir)   warns.push({
@@ -1432,9 +1476,9 @@ function renderResultCard(idx) {
     <div class="metric-grid">
       ${metricBar(
         '모터 연속 부하율 (열)',
-        f1(rmsRatio), '%', rmsRatio, 80, 100,
+        f1(rmsRatio), '%', rmsRatio, r.lim*100, 100,
         '실효 토크 ' + f2(r.T_rms) + ' N·m &nbsp;/&nbsp; 정격 ' + f2(m.Tr) + ' N·m' +
-        (rmsRatio>100?' &nbsp;<b style="color:var(--bad)">⚠ 초과</b>':rmsRatio>80?' &nbsp;<span style="color:#D97706">적정</span>':' &nbsp;<span style="color:var(--ok)">여유</span>')
+        (rmsRatio>100?' &nbsp;<b style="color:var(--bad)">⚠ 초과</b>':rmsRatio>r.lim*100?' &nbsp;<span style="color:#D97706">기준 '+Math.round(r.lim*100)+'% 초과</span>':' &nbsp;<span style="color:var(--ok)">기준 '+Math.round(r.lim*100)+'% 이내</span>')
       )}
       ${metricBar(
         '순시 토크 사용률',
@@ -1478,7 +1522,7 @@ function renderResultCard(idx) {
       </div>
       <div class="res-item">
         <div class="r-lbl">실효 토크 RMS</div>
-        <div class="r-val" style="color:${rmsRatio<=90?'var(--ok)':rmsRatio<=100?'#D97706':'var(--bad)'}">${f2(r.T_rms)}</div>
+        <div class="r-val" style="color:${rmsRatio<=r.lim*100?'var(--ok)':rmsRatio<=100?'#D97706':'var(--bad)'}">${f2(r.T_rms)}</div>
         <div class="r-unit">N·m &nbsp;<span style="font-size:10px">(정격의 ${f1(rmsRatio)}%)</span></div>
       </div>
     </div>
@@ -1750,7 +1794,7 @@ function closeHelp(e) {
 <script>
 function poGetInputs(){try{
     var lm={ballscrew:'볼스크류',rack:'랙&피니언',conveyor:'컨베이어',index:'인덱스',rotary:'회전'},dm={direct:'직결',belt:'벨트',gear:'기어',chain:'체인'};
-    var r=[['부하 형태',lm[S.lt]||S.lt],['전달 방식',dm[S.dt]||S.dt]];
+    var r=[['부하 형태',lm[S.lt]||S.lt],['전달 방식',dm[S.dt]||S.dt],['선정 기준','실효 부하율 ≤ '+Math.round(_rmsLimit*100)+'%']];
     if(S.dt==='belt')r.push(['구동풀리',poVal('bt-drive'),'mm'],['종동풀리',poVal('bt-driven'),'mm']);
     else if(S.dt==='gear'||S.dt==='chain')r.push(['감속비',poVal('gr-ratio')]);
     r.push(['이송속도',poVal('op-speed'),'mm/s'],['가속시간',poVal('op-tacc'),'s'],['사이클',poVal('op-tcycle'),'s']);

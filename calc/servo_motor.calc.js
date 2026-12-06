@@ -25,8 +25,9 @@ const MOTORS = [
  * 서보모터 적합 여부 평가
  * @param {object} m  MOTORS 항목
  * @param {object} p  { J_load, J_drive, ratio, T_drive, alpha_motor, n_motor, tacc, tdec, tcycle }
+ * @param {number} rmsLimit 실효 부하율 상한(0~1). 미지정 시 0.9(계산 한계)
  */
-function evalMotor(m, p) {
+function evalMotor(m, p, rmsLimit) {
   const { J_load, J_drive, ratio, T_drive, alpha_motor, n_motor, tacc, tdec, tcycle } = p;
   const Jm = m.J * 1e-4;
   const JL = J_load / (ratio * ratio);
@@ -43,7 +44,10 @@ function evalMotor(m, p) {
   );
 
   const ok_rpm  = n_motor <= m.nmax;
-  const ok_Trms = T_rms <= m.Tr * 0.9;
+  // 실효 부하율 상한: 기본 60%(반도체·대기업 라인 승인 실무 기준), 선택 80% / 90%(계산 한계)
+  const lim = (rmsLimit > 0 && rmsLimit <= 1) ? rmsLimit : 0.9;
+  const loadRatio = T_rms / m.Tr;
+  const ok_Trms = T_rms <= m.Tr * lim;
   const ok_Tpk  = T_peak <= m.Tmax;
   const ok_ir   = ir <= 10;
   const pass = ok_rpm && ok_Trms && ok_Tpk && ok_ir;
@@ -55,7 +59,7 @@ function evalMotor(m, p) {
   if (!ok_ir)   fails.push(`관성비 과대`);
 
   return { m, pass, Jm, JL, Jt, ir, T_acc, T_peak, T_rms, T_dec, n_motor,
-           ok_rpm, ok_Trms, ok_Tpk, ok_ir, reason: fails.join(' · ') };
+           ok_rpm, ok_Trms, ok_Tpk, ok_ir, loadRatio, lim, reason: fails.join(' · ') };
 }
 
 /* ══════════════════════════════════════════════════════════════
@@ -157,15 +161,20 @@ function computeServoLoad(input) {
 }
 
 /* 선정 파이프라인 — servo_motor.html showResult 기준 */
+const RMS_LIMIT_DEFAULT = 0.6;   // 페이지 기본 선정 기준과 동일
 function computeServo(input) {
   const p = computeServoLoad(input);
-  const allResults = MOTORS.map(m => evalMotor(m, p));
+  const rmsLimit = (input.rmsLimit > 0 && input.rmsLimit <= 1) ? input.rmsLimit : RMS_LIMIT_DEFAULT;
+  const allResults = MOTORS.map(m => evalMotor(m, p, rmsLimit));
   const allPassing = allResults.filter(r => r.pass).sort((a, b) => a.m.power - b.m.power);
+  // 계산상 최소(실효 90% 한계) — '딱 맞는 설계' 참고값
+  const minAt90 = MOTORS.map(m => evalMotor(m, p, 0.9)).filter(r => r.pass).sort((a, b) => a.m.power - b.m.power)[0] || null;
   return {
-    p, allResults, allPassing,
+    p, rmsLimit, allResults, allPassing,
     recommended: allPassing.length ? allPassing[0] : null,
+    minimum: minAt90,
     noFit: allPassing.length === 0,
   };
 }
 
-module.exports = { evalMotor, computeServoLoad, computeServo, MOTORS };
+module.exports = { evalMotor, computeServoLoad, computeServo, MOTORS, RMS_LIMIT_DEFAULT };
