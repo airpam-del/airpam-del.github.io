@@ -165,6 +165,8 @@ function renderMobileNav() {
 
 function poInitNav() {
   var page = poCurrentFile();
+  // 선정 가이드(guide-*.html): 견적 문의 상자만 렌더(네비·등급·이력·공유는 계산기 전용)
+  if (/^guide-/.test(page)) { poInjectResultBtnCSS(); poRenderInquiryRows(); return; }
   var isIndex = (page === '' || page === 'index.html');
   // 계산기 페이지 전용(홈은 자체 네비·레이아웃이 있으므로 제외)
   if (!isIndex) { renderNav(); renderMobileNav(); poRenderInquiryRows(); poRelatedInit(); }
@@ -459,6 +461,8 @@ function poShareInit() {
 var PO_CTA_PRIMARY = '📩 이 사양으로 무료 견적받기';
 var PO_CTA_EMAIL   = '📧 결과 이메일로 받기';
 var PO_CTA_NOTE    = '무료 · 회원가입 없이 · 영업일 기준 빠른 회신';
+var PO_CTA_GUIDE      = '📩 이 부품 선정·견적 문의하기';               // 가이드 페이지용(계산 전)
+var PO_CTA_GUIDE_NOTE = '무료 · 사양이 확정되지 않았어도 조건만 적어 주시면 회신드립니다';
 function poInquiryTitle() {
   var h1 = document.querySelector('header h1') || document.querySelector('.hdr h1') || document.querySelector('h1');
   if (h1 && h1.firstChild && h1.firstChild.textContent) {
@@ -480,15 +484,17 @@ function poRenderInquiryRows() {
     var t = row.getAttribute('data-inq') || title;
     // onclick 속성은 큰따옴표로 감싸므로 내부 문자열은 작은따옴표로(속성 조기종료 방지)
     var tj = "'" + String(t).replace(/\\/g, '\\\\').replace(/'/g, "\\'") + "'";
-    row.innerHTML =
-      '<button class="po-inq-primary" onclick="poInquiryAuto(' + tj + ',false)">' + PO_CTA_PRIMARY + '</button>' +
-      '<button class="po-inq-email" onclick="poInquiryAuto(' + tj + ',true)">' + PO_CTA_EMAIL + '</button>';
+    var isGuideRow = row.getAttribute('data-mode') === 'guide';
+    row.innerHTML = isGuideRow
+      ? '<button class="po-inq-primary" onclick="poInquiryAuto(' + tj + ',false)">' + PO_CTA_GUIDE + '</button>'
+      : '<button class="po-inq-primary" onclick="poInquiryAuto(' + tj + ',false)">' + PO_CTA_PRIMARY + '</button>' +
+        '<button class="po-inq-email" onclick="poInquiryAuto(' + tj + ',true)">' + PO_CTA_EMAIL + '</button>';
     row.setAttribute('data-po-cta', '1');
     // 신뢰 한 줄(버튼 바로 아래, 1회만)
     if (!row.nextElementSibling || !row.nextElementSibling.classList || !row.nextElementSibling.classList.contains('po-inq-note')) {
       var note = document.createElement('div');
       note.className = 'po-inq-note';
-      note.textContent = PO_CTA_NOTE;
+      note.textContent = isGuideRow ? PO_CTA_GUIDE_NOTE : PO_CTA_NOTE;
       row.parentNode.insertBefore(note, row.nextSibling);
     }
   }
