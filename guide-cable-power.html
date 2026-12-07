@@ -3,25 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>전력케이블 굵기 선정 방법 — 전압강하·허용전류 (금강 VV·CV) | PartsOn(파츠온)</title>
-<meta name="description" content="파츠온(PartsOn) — 금강케이블 전력케이블(VV·CV) 굵기 선정 방법을 단계별로 정리했습니다. 전압강하 ΔV=k·I·R·L, 허용전류(IEC 60364-5-52), 공칭단면적(SQ) 선정을 예제와 함께 설명합니다.">
-<meta name="keywords" content="파츠온, PartsOn, 금강케이블, 전력케이블, 전선 굵기, 전압강하, 허용전류, 공칭단면적, SQ, VV, CV, 도체저항">
+<title>CV·VV 케이블 허용전류표(SQ별·설치방식별)와 굵기 선정 방법 | PartsOn(파츠온)</title>
+<meta name="description" content="CV·VV 케이블 허용전류표를 SQ별(1.5~10SQ)·설치방식별·단상/3상으로 정리했습니다. 예: CV 6SQ 노출 단상 58A·3상 52A. IEC 60364-5-52 기준값과 전압강하 계산, 굵기 선정 예제까지 — 파츠온(PartsOn).">
+<meta name="keywords" content="CV 허용전류, VV 허용전류, 케이블 허용전류표, CV 6SQ 허용전류, 전선 허용전류, 파츠온, PartsOn, 금강케이블, 전력케이블, 전선 굵기, 전압강하, 허용전류, 공칭단면적, SQ, VV, CV, 도체저항">
 <link rel="canonical" href="https://partson.co.kr/guide-cable-power.html">
 <meta name="robots" content="index,follow">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="파츠온 PartsOn">
-<meta property="og:title" content="전력케이블 굵기 선정 방법 — 전압강하·허용전류 (금강 VV·CV)">
-<meta property="og:description" content="전압강하와 허용전류로 전선 굵기(SQ)를 고르는 법. 금강 VV·CV 예제 포함.">
+<meta property="og:title" content="CV·VV 케이블 허용전류표(SQ별·설치방식별)와 굵기 선정 방법">
+<meta property="og:description" content="CV·VV 허용전류표(SQ별·설치방식별·단상/3상)와 전압강하로 전선 굵기를 고르는 법.">
 <meta property="og:url" content="https://partson.co.kr/guide-cable-power.html">
 <meta property="og:image" content="https://partson.co.kr/og-image.png">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org","@type": "TechArticle",
-  "headline": "전력케이블 굵기 선정 방법 — 전압강하·허용전류 (금강 VV·CV)",
+  "headline": "CV·VV 케이블 허용전류표(SQ별·설치방식별)와 굵기 선정 방법",
   "description": "금강케이블 전력케이블 굵기 선정 절차, 전압강하 ΔV=k·I·R·L, 허용전류, 공칭단면적(SQ) 선정을 예제와 함께 설명합니다.",
   "author": {"@type": "Organization", "name": "PartsOn"},
   "publisher": {"@type": "Organization", "name": "PartsOn", "url": "https://partson.co.kr"},
-  "datePublished": "2026-10-22","dateModified": "2026-10-22",
+  "datePublished": "2026-10-22","dateModified": "2026-12-07",
   "mainEntityOfPage": "https://partson.co.kr/guide-cable-power.html"
 }
 </script>
@@ -29,6 +29,8 @@
 {
   "@context": "https://schema.org","@type": "FAQPage",
   "mainEntity": [
+    {"@type": "Question","name": "CV 6SQ 허용전류는 몇 A인가요?",
+     "acceptedAnswer": {"@type": "Answer","text": "IEC 60364-5-52 기준(동도체, 다심 케이블, 주위 30℃, 1회로)으로 CV 6SQ는 노출·벽면 직결(공사방법 C)에서 단상 58A, 3상 52A입니다. 전선관 배선(B2)은 단상 51A·3상 44A, 단열벽 전선관(A2)은 단상 42A·3상 38A로 낮아집니다. 주위온도가 높거나 여러 회로를 묶으면 보정계수만큼 더 줄어듭니다."}},
     {"@type": "Question","name": "전선 굵기는 무엇으로 정하나요?",
      "acceptedAnswer": {"@type": "Answer","text": "두 가지를 모두 만족해야 합니다. ① 허용전류 ≥ 부하전류(발열 안전) ② 전압강하율 ≤ 허용값(보통 2~3%). 짧은 거리는 허용전류가, 긴 거리는 전압강하가 굵기를 좌우합니다. 둘 중 더 굵은 쪽으로 정합니다."}},
     {"@type": "Question","name": "전압강하는 어떻게 계산하나요?",
@@ -67,10 +69,40 @@ a{color:var(--accent)}
 <header><a href="https://partson.co.kr/">PartsOn</a></header>
 <div class="wrap">
 
-<h1>전력케이블 굵기 선정 방법 — 전압강하·허용전류 (금강 VV·CV)</h1>
-<div class="meta">PartsOn 엔지니어링 가이드 · 2026.10 업데이트</div>
+<h1>CV·VV 케이블 허용전류표(SQ별·설치방식별)와 굵기 선정 방법</h1>
+<div class="meta">PartsOn 엔지니어링 가이드 · 2026.12 업데이트</div>
 
 <p>전력케이블 굵기(공칭단면적, SQ)는 <strong>허용전류</strong>와 <strong>전압강하</strong> 두 가지를 모두 만족해야 합니다. 가늘면 발열·화재 위험이 있고, 길이가 길면 전압이 떨어져 기기가 제대로 돌지 않습니다. 이 글은 금강케이블 전력케이블(VV·CV) 카탈로그 도체저항을 기준으로 굵기 선정 절차를 예제와 함께 정리합니다.</p>
+
+
+<h2>CV·VV 허용전류표 (SQ별·설치방식별)</h2>
+<p>바로 찾으시는 숫자부터 정리합니다. 아래 값은 <strong>IEC 60364-5-52(KS C IEC 60364-5-52) Table B.52.2~B.52.5</strong>의 다심 케이블 기준 허용전류입니다. 단상은 부하도체 2개, 3상은 부하도체 3개 기준입니다.</p>
+<p><strong>예:</strong> CV 6SQ를 벽면·트레이에 노출(C)로 깔면 단상 <strong>58A</strong>, 3상 <strong>52A</strong>. 같은 6SQ라도 전선관(B2)이면 3상 44A, 단열벽 전선관(A2)이면 3상 38A로 내려갑니다.</p>
+
+<h3>CV 케이블 (XLPE 절연, 허용온도 90℃) 허용전류 [A]</h3>
+<div style="overflow-x:auto"><table>
+<tr><th rowspan="2">공칭단면적</th><th colspan="2">C · 노출·벽면 직결</th><th colspan="2">B2 · 전선관 배선</th><th colspan="2">A2 · 단열벽 전선관</th><th colspan="2">D · 지중 관로</th></tr>
+<tr><th>단상</th><th>3상</th><th>단상</th><th>3상</th><th>단상</th><th>3상</th><th>단상</th><th>3상</th></tr>
+<tr><td><strong>1.5 SQ</strong></td><td>24 A</td><td>22 A</td><td>22 A</td><td>19.5 A</td><td>18.5 A</td><td>16.5 A</td><td>25 A</td><td>21 A</td></tr>
+<tr><td><strong>2.5 SQ</strong></td><td>33 A</td><td>30 A</td><td>30 A</td><td>26 A</td><td>25 A</td><td>22 A</td><td>33 A</td><td>28 A</td></tr>
+<tr><td><strong>4 SQ</strong></td><td>45 A</td><td>40 A</td><td>40 A</td><td>35 A</td><td>33 A</td><td>30 A</td><td>43 A</td><td>36 A</td></tr>
+<tr><td><strong>6 SQ</strong></td><td>58 A</td><td>52 A</td><td>51 A</td><td>44 A</td><td>42 A</td><td>38 A</td><td>53 A</td><td>44 A</td></tr>
+<tr><td><strong>10 SQ</strong></td><td>80 A</td><td>71 A</td><td>69 A</td><td>60 A</td><td>57 A</td><td>51 A</td><td>71 A</td><td>58 A</td></tr>
+</table></div>
+
+<h3>VV 케이블 (PVC 절연, 허용온도 70℃) 허용전류 [A]</h3>
+<div style="overflow-x:auto"><table>
+<tr><th rowspan="2">공칭단면적</th><th colspan="2">C · 노출·벽면 직결</th><th colspan="2">B2 · 전선관 배선</th><th colspan="2">A2 · 단열벽 전선관</th><th colspan="2">D · 지중 관로</th></tr>
+<tr><th>단상</th><th>3상</th><th>단상</th><th>3상</th><th>단상</th><th>3상</th><th>단상</th><th>3상</th></tr>
+<tr><td><strong>1.5 SQ</strong></td><td>19.5 A</td><td>17.5 A</td><td>16.5 A</td><td>15 A</td><td>14 A</td><td>13 A</td><td>22 A</td><td>18 A</td></tr>
+<tr><td><strong>2.5 SQ</strong></td><td>27 A</td><td>24 A</td><td>23 A</td><td>20 A</td><td>18.5 A</td><td>17.5 A</td><td>29 A</td><td>24 A</td></tr>
+<tr><td><strong>4 SQ</strong></td><td>36 A</td><td>32 A</td><td>30 A</td><td>27 A</td><td>25 A</td><td>23 A</td><td>37 A</td><td>30 A</td></tr>
+<tr><td><strong>6 SQ</strong></td><td>46 A</td><td>41 A</td><td>38 A</td><td>34 A</td><td>32 A</td><td>29 A</td><td>46 A</td><td>38 A</td></tr>
+<tr><td><strong>10 SQ</strong></td><td>63 A</td><td>57 A</td><td>52 A</td><td>46 A</td><td>43 A</td><td>39 A</td><td>60 A</td><td>50 A</td></tr>
+</table></div>
+
+<p style="font-size:.9rem;color:var(--gray)">기준 조건: 동도체, 다심 케이블, 기중(C·B2·A2) 주위 30℃ / 지중(D, 관로식) 흙 온도 20℃·토양 열저항 2.5 K·m/W, 단독 1회로. 출처 IEC 60364-5-52 Table B.52.2~B.52.5(외부 자료로 교차검증).</p>
+<div class="tip"><strong>표 값을 그대로 쓰면 안 되는 경우:</strong> 주위온도가 30℃보다 높거나(판넬 내부·여름철), 여러 회로를 한 전선관·트레이에 묶으면 허용전류가 줄어듭니다. 예를 들어 기중 40℃면 CV는 약 0.91배, VV는 약 0.87배, 3회로를 묶으면 약 0.7배입니다. 보호장치(차단기)와의 협조도 별도로 확인하세요. <a href="https://partson.co.kr/cable-power.html">계산기</a>에 설치방식·주위온도·회로 수를 넣으면 보정된 허용전류로 바로 계산됩니다.</div>
 
 <h2>1. 두 가지 조건 — 허용전류와 전압강하</h2>
 <ul>
@@ -117,6 +149,8 @@ a{color:var(--accent)}
 <div class="po-inq-row" data-mode="guide" data-inq="전력케이블 선정"></div>
 
 <h2>자주 묻는 질문</h2>
+<h3>Q. CV 6SQ 허용전류는 몇 A인가요?</h3>
+<p>IEC 60364-5-52 기준(동도체, 다심 케이블, 주위 30℃, 1회로)으로 노출·벽면 직결(C)에서 <strong>단상 58A, 3상 52A</strong>입니다. 전선관 배선(B2)은 단상 51A·3상 44A, 단열벽 전선관(A2)은 단상 42A·3상 38A입니다. 주위온도가 높거나 여러 회로를 묶으면 더 줄어드니 위 보정 안내를 참고하세요.</p>
 <h3>Q. 허용 전압강하는 몇 %로 잡나요?</h3>
 <p>국내 내선규정에서 간선은 보통 2~3%, 분기회로를 포함한 합계는 설비 끝단에서 5% 이내를 권장합니다. 조명은 깜빡임, 전동기는 기동·토크 저하가 생기므로 긴 구간일수록 여유를 두세요.</p>
 <h3>Q. 10SQ보다 굵은 건 없나요?</h3>
