@@ -3,28 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>공압 그리퍼 선정 방법 — 파지력 안전계수와 외부·내부 파지 구분 | PartsOn(파츠온)</title>
-<meta name="description" content="파츠온(PartsOn) — 공압 그리퍼(에어척) 선정 절차를 정리했습니다. 워크 무게 대비 파지력 안전계수(10~20배), 외부·내부 파지 구분, 스트로크 적합성, SMC·Festo·CKD 비교 기준을 설명합니다.">
-<meta name="keywords" content="파츠온, PartsOn, 공압 그리퍼 선정, 에어척, 파지력 계산, MHZ2, 평행 그리퍼, 안전계수">
+<title>파지력 계산 방법 — 공압 그리퍼는 워크 무게의 몇 배? (공식·환산표) | PartsOn(파츠온)</title>
+<meta name="description" content="파지력은 그리퍼가 워크를 잡는 힘(N)입니다. 공압 그리퍼는 워크 무게의 10~20배가 기준 — 예: 0.3kg 워크 × 15배 ≈ 44N. 계산 공식, 무게별 환산표, 외부·내부 파지 구분까지 정리했습니다. 파츠온(PartsOn).">
+<meta name="keywords" content="파지력, 파지력 계산, 그리퍼 파지력, 파지력 공식, 파츠온, PartsOn, 공압 그리퍼 선정, 에어척, 파지력 계산, MHZ2, 평행 그리퍼, 안전계수">
 <link rel="canonical" href="https://partson.co.kr/guide-pneumatic-gripper.html">
 <meta name="robots" content="index,follow">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="파츠온 PartsOn">
-<meta property="og:title" content="공압 그리퍼 선정 방법 — 파지력 안전계수와 외부·내부 파지 구분">
-<meta property="og:description" content="파지력 안전계수, 외부·내부 파지, 스트로크 적합성까지 공압 그리퍼 선정 가이드.">
+<meta property="og:title" content="파지력 계산 방법 — 공압 그리퍼는 워크 무게의 몇 배? (공식·환산표)">
+<meta property="og:description" content="파지력 = 워크 무게 × 9.81 × 10~20배. 공식과 무게별 환산표, 공압 그리퍼 선정 가이드.">
 <meta property="og:url" content="https://partson.co.kr/guide-pneumatic-gripper.html">
 <meta property="og:image" content="https://partson.co.kr/og-image.png">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"TechArticle",
-"headline":"공압 그리퍼 선정 방법 — 파지력 안전계수와 외부·내부 파지 구분",
+"headline":"파지력 계산 방법 — 공압 그리퍼는 워크 무게의 몇 배? (공식·환산표)",
 "description":"공압 그리퍼의 파지력 안전계수, 외부·내부 파지 구분, 스트로크 적합성 확인 절차를 설명합니다.",
 "author":{"@type":"Organization","name":"PartsOn"},
 "publisher":{"@type":"Organization","name":"PartsOn","url":"https://partson.co.kr"},
-"datePublished":"2026-07-13","dateModified":"2026-07-13",
+"datePublished":"2026-07-13","dateModified":"2026-12-09",
 "mainEntityOfPage":"https://partson.co.kr/guide-pneumatic-gripper.html"}
 </script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"파지력이란 무엇이고 어떻게 계산하나요?",
+"acceptedAnswer":{"@type":"Answer","text":"파지력은 그리퍼 핑거가 워크를 잡는 힘으로 단위는 N(뉴턴)입니다. 마찰로 잡는 일반적인 경우 필요 파지력 = 워크 질량(kg) × 9.81 × 안전계수이고, 공압 그리퍼는 안전계수 10~20배를 씁니다. 예를 들어 0.3kg 워크를 일반 속도로 옮기면 0.3 × 9.81 × 15 ≈ 44N 이상인 그리퍼를 고릅니다."}},
 {"@type":"Question","name":"공압 그리퍼 파지력은 워크 무게의 몇 배가 필요한가요?",
 "acceptedAnswer":{"@type":"Answer","text":"마찰 파지 기준 워크 무게의 10~20배를 권장합니다. 이송 가감속·충격·마찰계수 불확실성을 반영한 값으로, 일반 반송은 10~15배, 고속 반송은 20배 수준을 적용합니다."}},
 {"@type":"Question","name":"외부 파지와 내부 파지의 차이는?",
@@ -59,10 +61,22 @@ a{color:var(--accent)}
 <header><a href="https://partson.co.kr/">PartsOn</a></header>
 <div class="wrap">
 
-<h1>공압 그리퍼 선정 방법 — 파지력 안전계수와 외부·내부 파지 구분</h1>
-<div class="meta">PartsOn 엔지니어링 가이드 · 2026.07 업데이트</div>
+<h1>파지력 계산 방법 — 공압 그리퍼는 워크 무게의 몇 배? (공식·환산표)</h1>
+<div class="meta">PartsOn 엔지니어링 가이드 · 2026.12 업데이트</div>
 
 <p>공압 그리퍼(에어척)는 구조가 단순하고 저렴해 픽앤플레이스의 표준 부품입니다. 선정 핵심은 <strong>파지력 안전계수를 충분히 잡는 것</strong>과 <strong>파지 방식에 맞는 값으로 검토하는 것</strong>입니다.</p>
+
+
+<h2>파지력이란? — 계산 공식 한 줄 요약</h2>
+<p><strong>파지력</strong>은 그리퍼 핑거가 워크를 잡는 힘이며 단위는 N(뉴턴)입니다. 워크를 마찰로 잡는 일반적인 경우, 필요한 파지력은 아래 한 줄로 구합니다.</p>
+<div class="formula">필요 파지력 F [N] = 워크 질량 [kg] × 9.81 × 안전계수<br><br>공압 그리퍼 안전계수: 일반 반송 10~15배 · 고속 반송·방향 전환 20배<br>예) 0.3kg × 9.81 × 15 ≈ 44 N 이상</div>
+
+<h3>워크 무게별 필요 파지력 환산표</h3>
+<div style="overflow-x:auto"><table>
+<tr><th>워크 질량</th><th>×10 (저속)</th><th>×15 (일반)</th><th>×20 (고속·방향 전환)</th></tr>
+<tr><td><strong>0.1 kg</strong></td><td>10 N</td><td>15 N</td><td>20 N</td></tr><tr><td><strong>0.3 kg</strong></td><td>29 N</td><td>44 N</td><td>59 N</td></tr><tr><td><strong>0.5 kg</strong></td><td>49 N</td><td>74 N</td><td>98 N</td></tr><tr><td><strong>1 kg</strong></td><td>98 N</td><td>147 N</td><td>196 N</td></tr><tr><td><strong>2 kg</strong></td><td>196 N</td><td>294 N</td><td>392 N</td></tr>
+</table></div>
+<p style="font-size:.9rem;color:var(--gray)">표 값은 마찰 파지 기준 최소 필요값입니다. 그리퍼 카탈로그의 파지력은 사용 압력·파지점 거리(핑거 길이)에 따라 달라지므로, 실제 조건(예: 0.5MPa, 파지점 30mm)에서의 값과 비교하세요.</p>
 
 <h2>1. 필요 파지력 — 무게의 10~20배</h2>
 <div class="formula">필요 파지력 F ≥ 워크 무게 × 안전계수<br><br>일반 반송: 10~15배<br>고속 반송·방향 전환: 20배<br><br>이론 근거: F = m×g×(1+a/g)/(μ×n) 에 마찰계수 불확실성 여유를 더한 실무값</div>
@@ -99,6 +113,8 @@ a{color:var(--accent)}
 <div class="po-inq-row" data-mode="guide" data-inq="공압 그리퍼 선정"></div>
 
 <h2>자주 묻는 질문</h2>
+<h3>Q. 파지력이란 무엇이고 어떻게 계산하나요?</h3>
+<p>그리퍼가 워크를 잡는 힘(N)입니다. <strong>워크 질량(kg) × 9.81 × 안전계수</strong>로 구하고, 공압 그리퍼는 안전계수 10~20배를 씁니다. 0.3kg 워크를 일반 속도로 옮기면 약 44N 이상이 필요합니다.</p>
 <h3>Q. 전동 그리퍼와 어떻게 구분해 쓰나요?</h3>
 <p>단일 워크 반복 반송은 공압이 저렴하고 빠릅니다. 다품종 워크, 파지력 조절, 파지 판별이 필요하면 <a href="guide-electric-gripper.html">전동 그리퍼</a>를 검토하세요.</p>
 
