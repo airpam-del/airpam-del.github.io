@@ -124,3 +124,14 @@ for (const f of CALC_FILES) {
     assert.ok(fs.existsSync(path.join(ROOT, m[1])), `${m[1]} 파일 없음`);
   });
 }
+
+// 6) 볼스크류 페이지의 LM가이드 추천 데이터는 lmguide와 같은 값이어야 함 (2026-12: 옛 값이 남아 있던 것 발견)
+test('[동기화] ballscrew.html LM 데이터(C100·C0) = lmguide.html', () => {
+  const grab = (src, name) => {
+    const blk = src.slice(src.indexOf('const ' + name)); const body = blk.slice(0, blk.indexOf('};'));
+    const out = {}; for (const m of body.matchAll(/(\w+)\s*:\s*\[([^\]]+)\]/g)) out[m[1]] = m[2].split(',').map(x => +x.trim());
+    return out;
+  };
+  const lm = read('lmguide.html'), bs = read('ballscrew.html');
+  for (const n of ['MAKER_DATA', 'MAKER_C0']) assert.deepStrictEqual(grab(bs, n), grab(lm, n), n + ' 불일치 — lmguide.html 값으로 맞출 것');
+});

@@ -481,11 +481,11 @@
               <tr class="avg-row"><td>5개사 평균 ★</td><td id="s-avg-15">998</td><td id="s-avg-20">1,872</td><td id="s-avg-25">2,459</td><td id="s-avg-30">3,423</td><td id="s-avg-35">4,623</td><td id="s-avg-45">7,329</td></tr>
             </tbody>
           </table>
-          <div style="font-size:11px;color:var(--text-muted);margin-top:6px;">단위: kgf · ISO 14728-1 기준 C₁₀₀ (100,000 m 수명 기준). TBI·PMI는 50km 기준값 ÷ 1.26 환산 적용.<br>※ TBI·PMI의 정정격하중(C₀)은 추정값입니다. 정확한 값은 메이커 카탈로그를 확인하세요.</div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:6px;">단위: kgf · ISO 14728-1 기준 C₁₀₀ (100,000 m 수명 기준). TBI·PMI는 50km 기준값 ÷ 1.26 환산 적용.<br>※ 정정격하중(C₀)은 5개사 카탈로그 값 기준입니다(TBI TRH-V·PMI MSA-S 2026-12 대조).</div>
         </div>
       </div>
       <div class="note">※ 최대속도의 65% 평균속도 적용 (간이 계산). 정밀 계산은 Advanced 탭을 이용하세요.</div>
-      <div class="note">※ TBI·PMI의 정정격하중(C₀)은 추정값입니다. 정확한 값은 메이커 카탈로그를 확인하세요.</div>
+      <div class="note">※ 정정격하중(C₀)은 5개사 카탈로그 값 기준입니다. 최종 선정은 메이커 카탈로그로 확인하세요.</div>
       <div class="cad-section hidden" id="s-cad-section">
         <div class="cad-section-title">CAD 도면 다운로드</div>
         <div class="cad-btns" id="s-cad-btns"></div>
@@ -670,11 +670,11 @@
               <tr class="avg-row"><td>5개사 평균 ★</td><td id="a-avg-15">—</td><td id="a-avg-20">—</td><td id="a-avg-25">—</td><td id="a-avg-30">—</td><td id="a-avg-35">—</td><td id="a-avg-45">—</td></tr>
             </tbody>
           </table>
-          <div style="font-size:11px;color:var(--text-muted);margin-top:6px;">단위: kgf · ISO 14728-1 기준 C₁₀₀ (100,000 m 수명 기준). TBI·PMI는 50km 기준값 ÷ 1.26 환산 적용.<br>※ TBI·PMI의 정정격하중(C₀)은 추정값입니다. 정확한 값은 메이커 카탈로그를 확인하세요.</div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:6px;">단위: kgf · ISO 14728-1 기준 C₁₀₀ (100,000 m 수명 기준). TBI·PMI는 50km 기준값 ÷ 1.26 환산 적용.<br>※ 정정격하중(C₀)은 5개사 카탈로그 값 기준입니다(TBI TRH-V·PMI MSA-S 2026-12 대조).</div>
         </div>
       </div>
       <div class="note">※ Bosch Rexroth BSHP · THK HSR · HIWIN HGH · TBI TRH · PMI MSA 5개사 C₁₀₀ 평균값 기준 (ISO 14728-1). 최종 선정은 제조사 카탈로그로 검증하시기 바랍니다.</div>
-      <div class="note">※ TBI·PMI의 정정격하중(C₀)은 추정값입니다. 정확한 값은 메이커 카탈로그를 확인하세요.</div>
+      <div class="note">※ 정정격하중(C₀)은 5개사 카탈로그 값 기준입니다. 최종 선정은 메이커 카탈로그로 확인하세요.</div>
       <div class="cad-section hidden" id="a-cad-section">
         <div class="cad-section-title">📐 CAD 도면 다운로드</div>
         <div class="cad-btns" id="a-cad-btns"></div>
@@ -741,8 +741,8 @@ const MAKER_C0 = {
   rexroth: [ 1295, 3038, 3660, 4903, 8247,13456 ],
   thk:     [ 1100, 1906, 2701, 4138, 5556, 9328 ],
   hiwin:   [ 1731, 2828, 3669, 5040, 7060,11954 ],
-  tbi:     [ 1600, 3500, 4500, 6500, 9000,16000 ],  // 추정 (C0 ≈ C100×1.6~1.8)
-  pmi:     [ 1600, 3400, 4400, 6200, 8700,15000 ],  // 추정
+  tbi:     [ 2206, 3696, 4503, 6483, 8346,12808 ],  // TRH-VN (45=VL) C0 — TBI 카탈로그 TRH-V 치수표(kgf) 2026-12 대조
+  pmi:     [ 1927, 3008, 4324, 5894, 7699,12022 ],  // MSA-S C0 — PMI MSA 사양표 N÷9.80665 (2026-12 대조)
 };
 
 // 5개사 평균 계산
