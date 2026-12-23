@@ -16,9 +16,9 @@ const MOTORS = [
   { maker:'파나소닉', series:'MSMF', model:'MSMF5AZL1',  power:50,   Tr:0.159, Tmax:0.477, J:0.026, nr:3000, nmax:5000 },
   { maker:'파나소닉', series:'MSMF', model:'MSMF012L1',  power:100,  Tr:0.318, Tmax:0.955, J:0.048, nr:3000, nmax:5000 },
   { maker:'파나소닉', series:'MSMF', model:'MSMF022L1',  power:200,  Tr:0.637, Tmax:1.91,  J:0.14,  nr:3000, nmax:5000 },
-  { maker:'LS산전',  series:'APMC', model:'APMC-FALR5A', power:50,   Tr:0.159, Tmax:0.477, J:0.023, nr:3000, nmax:5000 },
-  { maker:'LS산전',  series:'APMC', model:'APMC-FAL01A', power:100,  Tr:0.318, Tmax:0.955, J:0.043, nr:3000, nmax:5000 },
-  { maker:'LS산전',  series:'APMC', model:'APMC-FBL02A', power:200,  Tr:0.637, Tmax:1.91,  J:0.147, nr:3000, nmax:5000 },
+  { maker:'LS일렉트릭',  series:'APMC', model:'APMC-FALR5A', power:50,   Tr:0.159, Tmax:0.477, J:0.023, nr:3000, nmax:5000 },
+  { maker:'LS일렉트릭',  series:'APMC', model:'APMC-FAL01A', power:100,  Tr:0.318, Tmax:0.955, J:0.043, nr:3000, nmax:5000 },
+  { maker:'LS일렉트릭',  series:'APMC', model:'APMC-FBL02A', power:200,  Tr:0.637, Tmax:1.91,  J:0.147, nr:3000, nmax:5000 },
 ];
 
 /**

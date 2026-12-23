@@ -90,7 +90,10 @@ for (const f of CALC_FILES) {
 
 // 4) 회귀 방지 — 한 번 바로잡은 출처가 되돌아가지 않게 (발견할 때마다 여기에 추가)
 const SOURCE_RULES = [
-  { file: 'bearing.html', mustNot: /카탈로그\s*평균/, why: '실제 데이터는 NSK 카탈로그 정격(calc/bearing.calc.js) — "4사 평균" 표기 금지' },
+  { file: 'bearing.html', mustNot: /카탈로그(\s*의)?\s*(<[^>]+>\s*)?평균/, why: '실제 데이터는 NSK 카탈로그 정격(calc/bearing.calc.js) — "4사 평균" 표기 금지' },
+  { file: 'bearing.html', mustNot: /NSK\s*·\s*SKF\s*·\s*FAG\s*·\s*INA\s*카탈로그의/, why: '베어링 출처를 4사로 적지 않는다' },
+  { file: 'speed-controller.html', mustNot: /나사-호칭 매핑은 카탈로그 확인 중/, why: '3사 엘보형 나사×튜브 매트릭스는 카탈로그 확정(calc 주석)' },
+  { file: 'servo_motor.html', mustNot: /LS산전/, why: '2020년 사명 변경 — LS일렉트릭' },
   { file: 'bearing.html', must: /NSK[^<]{0,20}카탈로그/, why: '베어링 출처는 NSK 카탈로그' },
   { file: 'screwjack.html', mustNot: /ZIMM[^<]{0,20}카탈로그\(2024\)/, why: '데이터는 ZIMM ZE 2021년판' },
   { file: 'servo_motor.html', mustNot: /시리즈 대표값/, why: '모터 데이터는 모델별 카탈로그 값' },
@@ -100,6 +103,15 @@ for (const r of SOURCE_RULES) {
     const v = visible(read(r.file));
     if (r.mustNot) assert.ok(!r.mustNot.test(v), `금지 문구 재등장: ${r.why}`);
     if (r.must) assert.ok(r.must.test(v), `필수 문구 없음: ${r.why}`);
+  });
+}
+
+// 4-2) "ISO 기준" 안내문은 실제로 ISO 표준이 근거인 계산기에만
+const ISO_BASED = new Set(['lmguide.html', 'ballscrew.html', 'bearing.html', 'pneumatic-cylinder.html', 'solenoid-valve.html']);
+for (const f of CALC_FILES) {
+  test(`[ISO 표기] ${f}: "ISO 기준 기반" 안내는 ISO 근거 계산기에만`, () => {
+    const has = /ISO 기준 기반의 빠른 사전 검토/.test(visible(read(f)));
+    if (has) assert.ok(ISO_BASED.has(f), 'ISO 표준이 근거가 아닌 계산기 — "표준 계산식·제조사 카탈로그 기반"으로 표기');
   });
 }
 
